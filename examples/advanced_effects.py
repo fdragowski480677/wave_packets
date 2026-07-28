@@ -74,3 +74,26 @@ def run_with_params(params):
 
     plt.tight_layout()
     plt.show()
+
+def run():
+    """
+    Standardowy punkt wejścia wywoływany z konsolowego menu main.py.
+    Uruchamia symulację z domyślnym zestawem parametrów.
+    """
+    default_params = {
+        "theta_deg": 30.0,
+        "sigma_um": 4.0,
+        "tau_fs": 10.0,
+        "amp1": 1.0,
+        "amp2": 1.0,
+        "phase1_deg": 0.0,
+        "phase2_deg": 0.0,
+        "grid_size": 100,
+        "x_max_um": 10.0,
+        "z_max_um": 10.0,
+    }
+    run_with_params(default_params)
+
+
+if __name__ == "__main__":
+    run()
