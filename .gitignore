@@ -1,0 +1,17 @@
+# Cache Pythona
+__pycache__/
+*.py[cod]
+
+# Środowisko wirtualne
+.venv/
+venv/
+env/
+
+# Wyniki obliczeń i tymczasowe wykresy
+*.png
+*.mp4
+*.npz
+
+# Pliki środowiska IDE
+.vscode/
+.idea/
