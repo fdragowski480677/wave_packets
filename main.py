@@ -7,6 +7,8 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from wave_packets.gui import SimulationGUI
+
 from wave_packets.examples import (
     single_packet,
     gaussian_packet,
@@ -17,6 +19,20 @@ from wave_packets.examples import (
     energy_flow,
     advanced_effects
 )
+
+def run_custom_gui_simulation():
+    def execute_simulation(custom_params):
+        print("\n>>> URUCHAMIANIE SYMULACJI Z PARAMETRAMI Z GUI <<<")
+        print(f"  * Kąt theta: {custom_params['theta_deg']}°")
+        print(f"  * Sigma: {custom_params['sigma_um']} μm")
+        print(f"  * Tau: {custom_params['tau_fs']} fs")
+        
+        # Wywołanie przykładowej analizy zaawansowanej z przekazanymi parametrami
+        # (Można dostosować wybrany skrypt w examples)
+        advanced_effects.run_with_params(custom_params)
+
+    gui = SimulationGUI(on_run_callback=execute_simulation)
+    gui.show()
 
 def print_menu():
     print("\n" + "=" * 60)
@@ -30,7 +46,8 @@ def print_menu():
     print("  [6] Analiza 8     : Mapowanie parametrów Stokesa (S0, S1, S2, S3)")
     print("  [7] Analiza 9 & 10: Przepływ energii Poyntinga i gęstość RS |F|^2")
     print("  [8] Analiza Zaawansowana: Sfera Poincarégo, Spin (SAM) i Backflow")
-    print("  [A] Uruchom WSZYSTKIE analizy po kolei")
+    print("  [9] Otwórz Interaktywny Panel GUI (Suwaki i Edycja Parametrów)")
+    print("  [A] Uruchom WSZYSTKIE analizy po kolei [1-8]")
     print("  [0] Wyjście")
     print("=" * 60)
 
@@ -55,6 +72,8 @@ def main():
             energy_flow.run()
         elif choice == '8':
             advanced_effects.run()
+        elif choice == '9':
+            run_custom_gui_simulation()
         elif choice == 'A':
             print("\n>>> URUCHAMIANIE PEŁNEJ SERII SIMULACJI <<<")
             single_packet.run()
