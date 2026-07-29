@@ -10,7 +10,7 @@ from wave_packets.wavepacket import PlaneWavePacket
 from wave_packets.interference import Interference
 from wave_packets.analysis import SpaceTimeGrid
 from wave_packets.poynting import Poynting
-from wave_packets.visualization import plot_intensity, plot_phase
+from wave_packets.visualization import WaveVisualizer
 
 def run():
     print("--- Analiza 3 i 4: Interferencja dwóch fal (prążki) ---")
@@ -39,8 +39,9 @@ def run():
     # Faza całkowita (dla składowej Ey)
     Ey = E[1, :, :]
     
-    plot_intensity(X, Z, intensity, title="Interferencja wiązek niekolinearnych - Prążki")
-    plot_phase(X, Z, Ey, title="Mapa fazy w obszarze interferencji")
+    visualizer = WaveVisualizer(X, Z)
+    visualizer.plot_intensity(intensity, title="Interferencja wiązek niekolinearnych - Prążki")
+    visualizer.plot_phase(Ey, title="Mapa fazy w obszarze interferencji")
 
 if __name__ == "__main__":
     run()

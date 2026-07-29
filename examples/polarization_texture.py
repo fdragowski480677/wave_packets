@@ -9,7 +9,7 @@ from wave_packets.polarization import Polarization
 from wave_packets.wavepacket import PlaneWavePacket
 from wave_packets.interference import Interference
 from wave_packets.analysis import SpaceTimeGrid
-from wave_packets.visualization import plot_stokes_maps
+from wave_packets.visualization import WaveVisualizer
 
 def run():
     print("--- Analiza 8: Mapy parametrów Stokesa dla pola interferencyjnego ---")
@@ -31,7 +31,8 @@ def run():
     Ex, Ey = E[0, :, :], E[1, :, :]
     S0, S1, S2, S3 = Polarization.stokes_parameters(Ex, Ey)
     
-    plot_stokes_maps(X, Z, S0, S1, S2, S3)
+    visualizer = WaveVisualizer(X, Z)
+    visualizer.plot_stokes_maps(S0, S1, S2, S3)
 
 if __name__ == "__main__":
     run()

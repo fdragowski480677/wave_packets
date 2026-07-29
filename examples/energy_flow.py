@@ -11,7 +11,7 @@ from wave_packets.interference import Interference
 from wave_packets.analysis import SpaceTimeGrid
 from wave_packets.poynting import Poynting
 from wave_packets.riemann_silberstein import RiemannSilberstein
-from wave_packets.visualization import plot_poynting, plot_rs_density
+from wave_packets.visualization import WaveVisualizer
 
 def run():
     print("--- Analiza 9 i 10: Przepływ energii i gęstość Riemanna-Silbersteina ---")
@@ -33,14 +33,15 @@ def run():
     
     # Gęstość Riemanna-Silbersteina
     rs_density = RiemannSilberstein.energy_density(F_rs)
-    plot_rs_density(X, Z, rs_density)
+    visualizer = WaveVisualizer(X, Z)
+    visualizer.plot_rs_density(rs_density)
     
     # Wektor Poyntinga (uśredniony w czasie)
     S = Poynting.vector(E, B, time_averaged=True)
     Sx, Sz = S[0, :, :], S[2, :, :]
     intensity = Poynting.intensity(E, B)
     
-    plot_poynting(X, Z, Sx, Sz, intensity, title="Strumień Wektora Poyntinga (Linie przepływu energii)")
+    visualizer.plot_poynting(Sx, Sz, intensity, title="Strumień Wektora Poyntinga (Linie przepływu energii)")
 
 if __name__ == "__main__":
     run()

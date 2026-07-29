@@ -10,7 +10,7 @@ from wave_packets.wavepacket import PlaneWavePacket
 from wave_packets.interference import Interference
 from wave_packets.analysis import SpaceTimeGrid
 from wave_packets.poynting import Poynting
-from wave_packets.visualization import plot_intensity, plot_polarization_map
+from wave_packets.visualization import WaveVisualizer
 
 def run():
     print("--- Analiza 7b: Przecięcie wiązek RCP i LCP (Tekstury polaryzacji) ---")
@@ -38,8 +38,9 @@ def run():
     # Natężenie (prawie jednorodne, brak klasycznych prążków w typowym sensie!)
     intensity = Poynting.intensity(E, B)
     
-    plot_intensity(X, Z, intensity, title="Natężenie RCP + LCP (Zanikanie klasycznych prążków)")
-    plot_polarization_map(X, Z, Ex, Ey, step=6, title="Przestrzenna tekstura polaryzacji (RCP + LCP)")
+    visualizer = WaveVisualizer(X, Z)
+    visualizer.plot_intensity(intensity, title="Natężenie RCP + LCP (Zanikanie klasycznych prążków)")
+    visualizer.plot_polarization_map(Ex, Ey, step=6, title="Przestrzenna tekstura polaryzacji (RCP + LCP)")
 
 if __name__ == "__main__":
     run()

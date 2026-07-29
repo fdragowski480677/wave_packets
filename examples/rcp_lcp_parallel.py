@@ -9,7 +9,7 @@ from wave_packets.polarization import Polarization
 from wave_packets.wavepacket import PlaneWavePacket
 from wave_packets.interference import Interference
 from wave_packets.analysis import SpaceTimeGrid
-from wave_packets.visualization import plot_polarization_map
+from wave_packets.visualization import WaveVisualizer
 
 def run():
     print("--- Analiza 7a: Kolinearne RCP + LCP (Superpozycja do polaryzacji liniowej) ---")
@@ -26,7 +26,8 @@ def run():
     E, B, _ = interf.field(r, t=0)
     
     Ex, Ey = E[0, :, :], E[1, :, :]
-    plot_polarization_map(X, Z, Ex, Ey, step=5, title="Polaryzacja wypadkowa dla kolinearnych RCP + LCP")
+    visualizer = WaveVisualizer(X, Z)
+    visualizer.plot_polarization_map(Ex, Ey, step=5, title="Polaryzacja wypadkowa dla kolinearnych RCP + LCP")
 
 if __name__ == "__main__":
     run()

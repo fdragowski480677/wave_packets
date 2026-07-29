@@ -10,7 +10,7 @@ from wave_packets.polarization import Polarization
 from wave_packets.wavepacket import PlaneWavePacket
 from wave_packets.analysis import SpaceTimeGrid
 from wave_packets.poynting import Poynting
-from wave_packets.visualization import plot_intensity, plot_phase, plot_3d_surface
+from wave_packets.visualization import WaveVisualizer
 
 def run():
     print("--- Analiza 1 i 2: Pojedynczy pakiet Gaussowski ---")
@@ -34,9 +34,10 @@ def run():
     # Wyciągamy składową Ex do wizualizacji fazy
     Ex = E[0, :, :]
     
-    plot_intensity(X, Z, intensity, title="Pakiet Gaussowski - Natężenie (t=0)")
-    plot_phase(X, Z, Ex, title="Pakiet Gaussowski - Faza Re(Ex)")
-    plot_3d_surface(X, Z, intensity, title="Pakiet Gaussowski - Profil Natężenia (t=0)")
+    visualizer = WaveVisualizer(X, Z)
+    visualizer.plot_intensity(intensity, title="Pakiet Gaussowski - Natężenie (t=0)")
+    visualizer.plot_phase(Ex, title="Pakiet Gaussowski - Faza Re(Ex)")
+    visualizer.plot_3d_surface(intensity, title="Pakiet Gaussowski - Profil Natężenia (t=0)")
 
 if __name__ == "__main__":
     run()
