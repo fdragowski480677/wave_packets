@@ -1,13 +1,22 @@
 """
-Główny skrypt uruchamiający zestaw analiz optyki falowej.
-Uruchomienie: python main.py
+main.py
+=======
+Główny skrypt startowy symulatora pakietów fal elektromagnetycznych.
+
+Uruchomienie:
+    cd wave_packets
+    python main.py
+
+Menu pozwala wybrać jedną z 8 analiz lub uruchomić wszystkie po kolei.
+Każda analiza otwiera jedno lub kilka okien matplotlib z interaktywnymi suwakami.
+Okna można zamykać niezależnie – powrót do menu następuje po zamknięciu wszystkich okien.
 """
 import sys
 import os
 
+# Dodanie katalogu nadrzędnego (electromagnetic_waves/) do sys.path,
+# aby Python mógł znaleźć pakiet wave_packets przy uruchomieniu z katalogu wave_packets/
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from wave_packets.gui import SimulationGUI
 
 from wave_packets.examples import (
     single_packet,
@@ -20,62 +29,58 @@ from wave_packets.examples import (
     advanced_effects
 )
 
-def run_custom_gui_simulation():
-    def execute_simulation(custom_params):
-        print("\n>>> URUCHAMIANIE SYMULACJI Z PARAMETRAMI Z GUI <<<")
-        print(f"  * Kąt theta: {custom_params['theta_deg']}°")
-        print(f"  * Sigma: {custom_params['sigma_um']} μm")
-        print(f"  * Tau: {custom_params['tau_fs']} fs")
-        
-        # Wywołanie przykładowej analizy zaawansowanej z przekazanymi parametrami
-        # (Można dostosować wybrany skrypt w examples)
-        advanced_effects.run_with_params(custom_params)
-
-    gui = SimulationGUI(on_run_callback=execute_simulation)
-    gui.show()
 
 def print_menu():
+    """Wyświetla menu główne z opisem dostępnych analiz."""
     print("\n" + "=" * 60)
-    print("  SIMULATOR PAKIETÓW FAL ELEKTROMAGNETYCZNYCH (3D VECTOR FIELD)")
+    print("  SYMULATOR PAKIETOW FAL ELEKTROMAGNETYCZNYCH (3D VECTOR FIELD)")
     print("=" * 60)
-    print("  [1] Analiza 1 & 2 : Pojedynczy pakiet Gaussowski (2D / 3D / Faza)")
-    print("  [2] Analiza Czasowa: Propagacja obwiedni w czasie")
-    print("  [3] Analiza 3 & 4 : Prążki interferencyjne (fale niekolinearne)")
-    print("  [4] Analiza 7a    : Superpozycja kolinearna RCP + LCP")
-    print("  [5] Analiza 7b    : Przecięcie niekolinearne RCP + LCP")
-    print("  [6] Analiza 8     : Mapowanie parametrów Stokesa (S0, S1, S2, S3)")
-    print("  [7] Analiza 9 & 10: Przepływ energii Poyntinga i gęstość RS |F|^2")
-    print("  [8] Analiza Zaawansowana: Sfera Poincarégo, Spin (SAM) i Backflow")
-    print("  [9] Otwórz Interaktywny Panel GUI (Suwaki i Edycja Parametrów)")
+    print("  [1] Analiza 1 & 2 : Pojedynczy pakiet Gaussowski (Czoło fali + Profil 3D)")
+    print("  [2] Analiza 3     : Pakiet Gaussowski w ewolucji czasowej")
+    print("  [3] Analiza 4 & 5 : Prązki interferencyjne (fale niekolinearne)")
+    print("  [4] Analiza 6     : Superpozycja kolinearna RCP + LCP")
+    print("  [5] Analiza 7     : Mapowanie parametrow Stokesa (S0, S1, S2, S3)")
+    print("  [6] Analiza 8     : Przeciecie niekolinearne RCP + LCP")
+    print("  [7] Analiza 9 &10 : Przeplyw energii Poyntinga i gestosc RS |F|^2")
+    print("  [8] Analiza Zaaw. : Sfera Poincarego, Spin (SAM) i Linie Poyntinga")
     print("  [A] Uruchom WSZYSTKIE analizy po kolei [1-8]")
-    print("  [0] Wyjście")
+    print("  [0] Wyjscie")
     print("=" * 60)
 
+
 def main():
+    """Pętla główna – wyświetla menu i przekazuje sterowanie do wybranej analizy."""
     while True:
         print_menu()
-        choice = input("Wybierz opcję [0-8 / A]: ").strip().upper()
-        
+        choice = input("Wybierz opcje [0-8 / A]: ").strip().upper()
+
         if choice == '1':
+            # Wykres czoła fali Ex i profil 3D natężenia; suwaki: t, σ, τ
             single_packet.run()
         elif choice == '2':
+            # Propagacja pakietu gaussowskiego w czasie; suwaki: t, σ, τ
             gaussian_packet.run()
         elif choice == '3':
+            # Prążki interferencyjne z dwóch fal niekolinearnych; suwaki: t, θ, σ, τ
             two_plane_waves.run()
         elif choice == '4':
+            # Superpozycja kolinearna RCP+LCP = polaryzacja liniowa; suwaki: t, σ, τ
             rcp_lcp_parallel.run()
         elif choice == '5':
-            rcp_lcp_crossing.run()
-        elif choice == '6':
+            # Mapy S0..S3 i sfera Poincarégo; suwaki: t, θ, σ, τ
             polarization_texture.run()
+        elif choice == '6':
+            # Niekolinearne przecięcie RCP+LCP, tekstura polaryzacji; 6 suwaków
+            rcp_lcp_crossing.run()
         elif choice == '7':
+            # Gęstość RS + wektor Poyntinga (quiver); suwaki: t, θ, σ, τ
             energy_flow.run()
         elif choice == '8':
+            # Analiza zaawansowana: RS + streamplot Poyntinga, SAM, Sfera Poincarégo; 8 suwaków
             advanced_effects.run()
-        elif choice == '9':
-            run_custom_gui_simulation()
         elif choice == 'A':
-            print("\n>>> URUCHAMIANIE PEŁNEJ SERII SIMULACJI <<<")
+            # Uruchomienie wszystkich analiz sekwencyjnie
+            print("\n>>> URUCHAMIANIE PELNEJ SERII SIMULACJI <<<")
             single_packet.run()
             gaussian_packet.run()
             two_plane_waves.run()
@@ -88,7 +93,8 @@ def main():
             print("Zamykanie symulatora.")
             break
         else:
-            print("Nieprawidłowy wybór, spróbuj ponownie.")
+            print("Nieprawidlowy wybor, sprobuj ponownie.")
+
 
 if __name__ == "__main__":
     main()
