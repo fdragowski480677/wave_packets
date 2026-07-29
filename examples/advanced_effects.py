@@ -275,8 +275,11 @@ def run():
         cp_rs.autoscale()
 
         # Aktualizacja linii Poyntinga – usuwamy stare linie i rysujemy nowe
-        ax_rs.collections.clear()   # usuwa QuadMesh i stary streamplot
-        ax_rs.add_collection(cp_rs) # przywracamy tło
+        for coll in list(ax_rs.collections):
+            if coll != cp_rs:
+                coll.remove()
+        for patch in list(ax_rs.patches):
+            patch.remove()
         ax_rs.streamplot(
             x_1d, z_1d, new_Sx.T, new_Sz.T,
             color='white', density=1.2, linewidth=0.8, arrowsize=1.0)
