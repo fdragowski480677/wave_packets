@@ -19,3 +19,8 @@ env/
 
 # uv workflow
 uv.lock
+
+# Pliki systemowe
+AGENTS.md
+Modelfile
+migration_spec.md
