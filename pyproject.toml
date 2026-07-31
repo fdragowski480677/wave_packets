@@ -26,4 +26,4 @@ default-groups = ["dev"]
 
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/wave_packets"]
+packages = ["src"]
