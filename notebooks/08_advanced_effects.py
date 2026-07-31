@@ -86,7 +86,7 @@ zs = np.outer(np.ones(50), np.cos(v))
 ax_p.plot_surface(xs, ys, zs, color="gray", alpha=0.12, edgecolor="none")
 
 # Draw axes
-for a, b, c in ([(-1, 1), (0, 0), (0, 0)], ([0, 0], (-1, 1), [0, 0)], ([0, 0], [0, 0], (-1, 1))):
+for a, b, c in ([(-1, 1), (0, 0), (0, 0)], ([0, 0], (-1, 1), [0, 0]), ([0, 0], [0, 0], (-1, 1))):
     ax_p.plot(a, b, c, "k--", alpha=0.4)
 
 ax_p.text(1.15, 0, 0, "S1 (H/V)", fontsize=8)
@@ -109,3 +109,5 @@ ax_p.set_zlabel("S3")
 ax_p.set_title("Sfera Poincarego – Rozklad stanow polaryzacji")
 ax_p.set_box_aspect([1, 1, 1])
 plt.show()
+
+# %%
