@@ -66,3 +66,13 @@ class PlaneWavePacket:
             E_field = self.amplitude * env * oscillation * pol_r
             B_field = np.cross(k_hat_r, E_field, axis=0) / C
         return (E_field, B_field)
+
+
+class SpaceTimeGrid:
+    @staticmethod
+    def create_2d_xz_grid(x_max=2e-05, z_max=2e-05, size=200):
+        x = np.linspace(-x_max, x_max, size)
+        z = np.linspace(-z_max, z_max, size)
+        X, Z = np.meshgrid(x, z, indexing="ij")
+        r = np.stack((X, np.zeros_like(X), Z), axis=0)
+        return r, X, Z

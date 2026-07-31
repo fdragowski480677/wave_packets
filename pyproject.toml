@@ -9,9 +9,11 @@ description = "Electromagnetic Wave Packet Simulator"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "matplotlib",
     "numpy",
     "scipy",
-    "matplotlib",
+    "ipywidgets",
+    "ipython",
 ]
 
 [dependency-groups]
@@ -26,4 +28,4 @@ default-groups = ["dev"]
 
 
 [tool.hatch.build.targets.wheel]
-packages = ["src"]
+packages = ["src/wave_packets"]

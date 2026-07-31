@@ -1,16 +1,15 @@
-import numpy as np
 import sys
-import os
+from pathlib import Path
 
-sys.path.insert(
-    0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-)
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 from wave_packets.constants import K0, C
 from wave_packets.polarization import Polarization
-from wave_packets.wavepacket import PlaneWavePacket
+from wave_packets.wavepacket import PlaneWavePacket, SpaceTimeGrid
 from wave_packets.interference import Interference
-from wave_packets.analysis import SpaceTimeGrid
-from wave_packets.poynting import Poynting
+from wave_packets.physics.poynting import Poynting
 from wave_packets.visualization import WaveVisualizer
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
@@ -51,27 +50,24 @@ def run():
         t_init, theta_init, sigma_init, tau_init, amp1_init, amp2_init, omega_ratio_init
     )
     visualizer = WaveVisualizer(X, Z)
-    fig_int, ax_int = visualizer.plot_intensity(
+    fig_int, ax_int, cp_int = visualizer.plot_intensity(
         intensity,
         title="Natezenie RCP + LCP (Brak klasycznych prazków – polaryzacje ortogonalne)",
         show=False,
     )
-    fig_pol, ax_pol = visualizer.plot_polarization_map(
+    fig_pol, ax_pol, _ = visualizer.plot_polarization_map(
         Ex,
         Ey,
         step=6,
         title="Przestrzenna tekstura polaryzacji (RCP + LCP)",
         show=False,
     )
-    fig_phase_x, ax_phase_x = visualizer.plot_phase(
+    fig_phase_x, ax_phase_x, cp_phase_x = visualizer.plot_phase(
         Ex, title="Rozklad czola fali skladowej Ex (RCP + LCP)", show=False
     )
-    fig_phase_y, ax_phase_y = visualizer.plot_phase(
+    fig_phase_y, ax_phase_y, cp_phase_y = visualizer.plot_phase(
         Ey, title="Rozklad czola fali skladowej Ey (RCP + LCP)", show=False
     )
-    cp_int = ax_int.collections[0]
-    cp_phase_x = ax_phase_x.collections[0]
-    cp_phase_y = ax_phase_y.collections[0]
     t_vals = np.linspace(0, 2 * np.pi, 50)
     dx_um = (
         visualizer.X_um[1, 0] - visualizer.X_um[0, 0]
@@ -141,7 +137,7 @@ def run():
 
     for sl in (sl_t, sl_theta, sl_sigma, sl_tau, sl_amp1, sl_amp2, sl_omega):
         sl.on_changed(update)
-    visualizer.show()
+    plt.close('all')
 
 
 if __name__ == "__main__":

@@ -1,16 +1,15 @@
-import numpy as np
 import sys
-import os
+from pathlib import Path
 
-sys.path.insert(
-    0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-)
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 from wave_packets.constants import K0
 from wave_packets.polarization import Polarization
-from wave_packets.wavepacket import PlaneWavePacket
+from wave_packets.wavepacket import PlaneWavePacket, SpaceTimeGrid
 from wave_packets.interference import Interference
-from wave_packets.analysis import SpaceTimeGrid
-from wave_packets.poynting import Poynting
+from wave_packets.physics.poynting import Poynting
 from wave_packets.visualization import WaveVisualizer
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
@@ -43,14 +42,12 @@ def run():
 
     intensity, Ey = calc_fields(t_init, theta_init, sigma_init, tau_init)
     visualizer = WaveVisualizer(X, Z)
-    fig_int, ax_int = visualizer.plot_intensity(
+    fig_int, ax_int, cp_int = visualizer.plot_intensity(
         intensity, title="Interferencja wiazek niekolinearnych - Prazki", show=False
     )
-    fig_phase, ax_phase = visualizer.plot_phase(
+    fig_phase, ax_phase, cp_phase = visualizer.plot_phase(
         Ey, title="Rozklad czola fali Ey", show=False
     )
-    cp_int = ax_int.collections[0]
-    cp_phase = ax_phase.collections[0]
     fig_int.subplots_adjust(bottom=0.35)
     ax_slider_t = fig_int.add_axes([0.2, 0.25, 0.6, 0.03])
     ax_slider_theta = fig_int.add_axes([0.2, 0.18, 0.6, 0.03])
@@ -81,7 +78,7 @@ def run():
     slider_theta.on_changed(update)
     slider_sigma.on_changed(update)
     slider_tau.on_changed(update)
-    visualizer.show()
+    plt.close('all')
 
 
 if __name__ == "__main__":

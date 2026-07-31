@@ -15,6 +15,27 @@ class WaveVisualizer:
     def show(self):
         plt.show()
 
+    def update_plot(self, artist, data, **kwargs):
+        """
+        Generic update method to mutate plot data in-place.
+        Depending on the artist type, uses different update mechanisms.
+        """
+        if isinstance(artist, plt.matplotlib.collections.PathCollection): # pcolormesh
+            artist.set_array(np.squeeze(data).ravel())
+            return artist
+        elif isinstance(artist, plt.matplotlib.collections.LineCollection): # polarization
+            artist.set_segments(data)
+            return artist
+        elif hasattr(artist, 'set_UVC'): # streamplot
+            artist.set_UVC(data[0], data[1])
+            return artist
+        elif hasattr(artist, 'set_offsets'): # scatter
+            artist.set_offsets(np.column_stack([data[0], data[1]]))
+            return artist
+        else:
+            # Fallback for 3D surfaces or things that need redrawing
+            return None
+
     def plot_intensity(self, intensity, title="Rozklad Natezenia I(x,z)", show=True):
         intensity_sq = np.squeeze(intensity)
         fig, ax = plt.subplots(figsize=(8, 6))
@@ -28,7 +49,7 @@ class WaveVisualizer:
         plt.tight_layout()
         if show:
             self.show()
-        return (fig, ax)
+        return (fig, ax, cp)
 
     def plot_phase(self, E_field_component, title="Faza fali", show=True):
         phase = np.angle(np.squeeze(E_field_component))
@@ -41,7 +62,7 @@ class WaveVisualizer:
         plt.tight_layout()
         if show:
             self.show()
-        return (fig, ax)
+        return (fig, ax, cp)
 
     def plot_poynting(
         self,
@@ -71,7 +92,7 @@ class WaveVisualizer:
         fig, ax = plt.subplots(figsize=(8, 6))
         if I_plot is not None:
             ax.pcolormesh(x_1d, z_1d, I_plot, cmap="Greys_r", alpha=0.4, shading="auto")
-        ax.streamplot(
+        strm = ax.streamplot(
             x_1d, z_1d, U, V, color="cyan", density=1.4, linewidth=1, arrowsize=1.2
         )
         ax.set_title(title)
@@ -80,7 +101,7 @@ class WaveVisualizer:
         plt.tight_layout()
         if show:
             self.show()
-        return (fig, ax)
+        return (fig, ax, strm)
 
     def plot_polarization_map(
         self, E_x, E_y, step=5, title="Mapa lokalnej polaryzacji", show=True
@@ -110,7 +131,7 @@ class WaveVisualizer:
         ax.grid(True, linestyle="--", alpha=0.5)
         if show:
             self.show()
-        return (fig, ax)
+        return (fig, ax, lc)
 
     def plot_stokes_maps(self, S0, S1, S2, S3, cmap="seismic", show=True):
         fig, axes = plt.subplots(2, 2, figsize=(10, 8))
@@ -122,6 +143,7 @@ class WaveVisualizer:
             "S2 (Polaryzacja +45/-45)",
             "S3 (Polaryzacja kolowa)",
         ]
+        cps = []
         for ax, S, t in zip(axes.flat, stokes, titles):
             S_sq = np.squeeze(S)
             vmax = np.max(np.abs(S_sq)) if np.max(np.abs(S_sq)) > 1e-12 else 1.0
@@ -139,10 +161,11 @@ class WaveVisualizer:
             ax.set_title(t)
             ax.set_xlabel("x [um]")
             ax.set_ylabel("z [um]")
+            cps.append(im)
         plt.tight_layout()
         if show:
             self.show()
-        return (fig, axes)
+        return (fig, axes, cps)
 
     def plot_3d_surface(self, data, title="Wykres 3D Natezenia", show=True):
         data_sq = np.squeeze(data)
@@ -158,6 +181,7 @@ class WaveVisualizer:
         plt.tight_layout()
         if show:
             self.show()
+        return (fig, ax, surf)
 
     def plot_rs_density(
         self, rs_density, title="Gestosc energii RS |F|^2", cmap="viridis", show=True
@@ -172,7 +196,31 @@ class WaveVisualizer:
         plt.tight_layout()
         if show:
             self.show()
-        return (fig, ax)
+        return (fig, ax, cp)
+
+    def plot_spin_density(
+        self, spin_z, title="Gestosc Spinowego Momentu Pedu (SAM)", show=True
+    ):
+        spin_z_sq = np.squeeze(spin_z)
+        fig, ax = plt.subplots(figsize=(8, 6))
+        vmax = np.max(np.abs(spin_z_sq)) if np.max(np.abs(spin_z_sq)) > 1e-18 else 1.0
+        cp = ax.pcolormesh(
+            self.X_um,
+            self.Z_um,
+            spin_z_sq,
+            cmap="PuOr",
+            vmin=-vmax,
+            vmax=vmax,
+            shading="auto",
+        )
+        fig.colorbar(cp, ax=ax, label="Gestosc spinu S_z [J*s/m^3]")
+        ax.set_title(title)
+        ax.set_xlabel("x [um]")
+        ax.set_ylabel("z [um]")
+        plt.tight_layout()
+        if show:
+            self.show()
+        return (fig, ax, cp)
 
     def plot_poincare_sphere(
         self,
@@ -212,26 +260,4 @@ class WaveVisualizer:
         plt.tight_layout()
         if show:
             self.show()
-
-    def plot_spin_density(
-        self, spin_z, title="Gestosc Spinowego Momentu Pedu (SAM)", show=True
-    ):
-        spin_z_sq = np.squeeze(spin_z)
-        fig, ax = plt.subplots(figsize=(8, 6))
-        vmax = np.max(np.abs(spin_z_sq)) if np.max(np.abs(spin_z_sq)) > 1e-18 else 1.0
-        cp = ax.pcolormesh(
-            self.X_um,
-            self.Z_um,
-            spin_z_sq,
-            cmap="PuOr",
-            vmin=-vmax,
-            vmax=vmax,
-            shading="auto",
-        )
-        fig.colorbar(cp, ax=ax, label="Gestosc spinu S_z [J*s/m^3]")
-        ax.set_title(title)
-        ax.set_xlabel("x [um]")
-        ax.set_ylabel("z [um]")
-        plt.tight_layout()
-        if show:
-            self.show()
+        return (fig, ax, scatter)

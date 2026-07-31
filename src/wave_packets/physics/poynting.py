@@ -1,5 +1,5 @@
 import numpy as np
-from .constants import EPS0, MU0
+from ..constants import EPS0, MU0
 
 
 class Poynting:

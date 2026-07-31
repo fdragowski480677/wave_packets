@@ -3,12 +3,11 @@ Core library for Electromagnetic Wave Packet Simulation.
 """
 
 from . import constants
-from .analysis import SpaceTimeGrid
+from .wavepacket import PlaneWavePacket, SpaceTimeGrid
 from .interference import Interference
 from .polarization import Polarization
-from .poynting import Poynting
-from .riemann_silberstein import RiemannSilberstein
-from .wavepacket import PlaneWavePacket
+from .physics.poynting import Poynting
+from .physics.rs_vector import RiemannSilberstein
 
 __all__ = [
     "constants",

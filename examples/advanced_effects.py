@@ -1,18 +1,17 @@
+import sys
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
-import sys
-import os
 
-sys.path.insert(
-    0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 from wave_packets.constants import K0
 from wave_packets.polarization import Polarization
-from wave_packets.wavepacket import PlaneWavePacket
+from wave_packets.wavepacket import PlaneWavePacket, SpaceTimeGrid
 from wave_packets.interference import Interference
-from wave_packets.analysis import SpaceTimeGrid
-from wave_packets.poynting import Poynting
-from wave_packets.riemann_silberstein import RiemannSilberstein
+from wave_packets.physics.poynting import Poynting
+from wave_packets.physics.rs_vector import RiemannSilberstein
 from wave_packets.visualization import WaveVisualizer
 from matplotlib.widgets import Slider
 
@@ -119,12 +118,11 @@ def run():
         phase2_init,
     )
     visualizer = WaveVisualizer(X, Z)
-    fig_rs, ax_rs = visualizer.plot_intensity(
+    fig_rs, ax_rs, cp_rs = visualizer.plot_intensity(
         F_sq,
         title="Gestość energii RS |F|² + Linie Poyntinga (dwie wiązki)",
         show=False,
     )
-    cp_rs = ax_rs.collections[0]
     x_1d = visualizer.X_um[:, 0]
     z_1d = visualizer.Z_um[0, :]
     stream_obj = ax_rs.streamplot(
@@ -137,10 +135,9 @@ def run():
         linewidth=0.8,
         arrowsize=1.0,
     )
-    fig_spin, ax_spin = visualizer.plot_intensity(
+    fig_spin, ax_spin, cp_spin = visualizer.plot_intensity(
         spin_z, title="Gestość spinu optycznego (SAM) – skladowa z", show=False
     )
-    cp_spin = ax_spin.collections[0]
     fig_poincare = plt.figure(figsize=(9, 8))
     ax_p = fig_poincare.add_subplot(111, projection="3d")
 

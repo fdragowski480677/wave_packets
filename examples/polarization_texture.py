@@ -1,15 +1,14 @@
-import numpy as np
 import sys
-import os
+from pathlib import Path
 
-sys.path.insert(
-    0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-)
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 from wave_packets.constants import K0
 from wave_packets.polarization import Polarization
-from wave_packets.wavepacket import PlaneWavePacket
+from wave_packets.wavepacket import PlaneWavePacket, SpaceTimeGrid
 from wave_packets.interference import Interference
-from wave_packets.analysis import SpaceTimeGrid
 from wave_packets.visualization import WaveVisualizer
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
@@ -43,11 +42,8 @@ def run():
 
     S0, S1, S2, S3 = calc_fields(t_init, theta_init, sigma_init, tau_init)
     visualizer = WaveVisualizer(X, Z)
-    fig_stokes, axs_stokes = visualizer.plot_stokes_maps(S0, S1, S2, S3, show=False)
-    cp_S0 = axs_stokes[0, 0].collections[0]
-    cp_S1 = axs_stokes[0, 1].collections[0]
-    cp_S2 = axs_stokes[1, 0].collections[0]
-    cp_S3 = axs_stokes[1, 1].collections[0]
+    fig_stokes, axs_stokes, cps = visualizer.plot_stokes_maps(S0, S1, S2, S3, show=False)
+    cp_S0, cp_S1, cp_S2, cp_S3 = cps
     fig_stokes.subplots_adjust(bottom=0.35)
     ax_slider_t = fig_stokes.add_axes([0.2, 0.25, 0.6, 0.03])
     ax_slider_theta = fig_stokes.add_axes([0.2, 0.18, 0.6, 0.03])
@@ -82,7 +78,7 @@ def run():
     slider_theta.on_changed(update)
     slider_sigma.on_changed(update)
     slider_tau.on_changed(update)
-    visualizer.show()
+    plt.close('all')
 
 
 if __name__ == "__main__":

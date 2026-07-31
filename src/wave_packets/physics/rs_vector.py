@@ -1,5 +1,5 @@
 import numpy as np
-from .constants import EPS0, MU0, C, OMEGA0
+from ..constants import EPS0, MU0, C, OMEGA0
 
 
 class RiemannSilberstein:

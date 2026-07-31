@@ -1,5 +1,5 @@
 import numpy as np
-from .riemann_silberstein import RiemannSilberstein
+from .physics.rs_vector import RiemannSilberstein
 
 
 class Interference:
