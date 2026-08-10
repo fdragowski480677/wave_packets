@@ -21,15 +21,17 @@ A Python-based interactive simulator for 3D vector electromagnetic wave packets,
 ## Requirements
 
 ```
-Python >= 3.9
+Python >= 3.13
 numpy
 scipy
 matplotlib
+ipywidgets
+ipython
 ```
 
-Install dependencies:
+Install dependencies using `uv`:
 ```bash
-pip install numpy scipy matplotlib
+uv sync
 ```
 
 ---
@@ -38,53 +40,29 @@ pip install numpy scipy matplotlib
 
 ```
 wave_packets/
-├── main.py                     # Entry point – interactive console menu
-├── constants.py                # Physical constants (ε₀, μ₀, c, k₀, ω₀)
-├── wavepacket.py               # PlaneWavePacket – core wave packet class
-├── polarization.py             # Polarization vectors & Stokes parameters
-├── interference.py             # Linear superposition of wave packets
-├── analysis.py                 # SpaceTimeGrid – spatial grid generation
-├── poynting.py                 # Poynting vector, energy density, intensity
-├── riemann_silberstein.py      # RS vector, spin density, helicity
-├── visualization.py            # WaveVisualizer – all matplotlib plot methods
-└── examples/
-    ├── single_packet.py        # Analysis 1 & 2: Single Gaussian packet
-    ├── gaussian_packet.py      # Analysis 3:     Time evolution of packet
-    ├── two_plane_waves.py      # Analysis 4 & 5: Two-wave interference fringes
-    ├── rcp_lcp_parallel.py     # Analysis 6:     Collinear RCP + LCP superposition
-    ├── polarization_texture.py # Analysis 7:     Stokes maps & Poincaré sphere
-    ├── rcp_lcp_crossing.py     # Analysis 8:     Non-collinear RCP + LCP crossing
-    ├── energy_flow.py          # Analysis 9 &10: Poynting flow & RS energy density
-    └── advanced_effects.py     # Advanced:       RS + Poynting streamlines + SAM + Poincaré sphere
+├── pyproject.toml              # Project configuration (uv)
+├── src/
+│   └── wave_packets/
+│       ├── constants.py        # Pillar 1: Physical constants (ε₀, μ₀, c, k₀, ω₀)
+│       ├── wavepacket.py       # Pillar 2: Wave packet generators & SpaceTimeGrid
+│       ├── physics/            # Pillar 3: Physics analysis
+│       │   ├── poynting.py     # Poynting vector & energy density
+│       │   └── rs_vector.py    # Riemann–Silberstein vectors
+│       └── visualization.py    # Pillar 3: Non-blocking interactive visualizer
+└── examples/                    # Pillar 4: Interactive Notebook scripts (# %%)
+    └── single_gaussian.py      # Example: Single Gaussian packet analysis
 ```
 
 ---
 
 ## Running the Simulator
 
-```bash
-cd wave_packets
-python main.py
-```
+This project is designed for use within **VS Code** as interactive Python scripts.
 
-Select an analysis from the menu (0–8, or A to run all):
+1. Open any script in the `examples/` directory.
+2. Run individual cells using the **"Run Cell"** button (provided by the `# %%` markers).
+3. Use the interactive sliders to manipulate physics parameters in real-time.
 
-```
-============================================================
-  ELECTROMAGNETIC WAVE PACKET SIMULATOR (3D VECTOR FIELD)
-============================================================
-  [1] Analysis 1 & 2 : Single Gaussian packet (wavefront + 3D profile)
-  [2] Analysis 3     : Gaussian packet time evolution
-  [3] Analysis 4 & 5 : Interference fringes (non-collinear waves)
-  [4] Analysis 6     : Collinear RCP + LCP superposition
-  [5] Analysis 7     : Stokes parameter mapping (S0, S1, S2, S3)
-  [6] Analysis 8     : Non-collinear RCP + LCP crossing
-  [7] Analysis 9 &10 : Poynting energy flow & RS energy density
-  [8] Advanced       : Poincaré sphere, SAM, Poynting streamlines
-  [A] Run ALL analyses sequentially
-  [0] Exit
-============================================================
-```
 
 ---
 
