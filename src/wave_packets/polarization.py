@@ -4,6 +4,25 @@ import numpy as np
 class Polarization:
 
     @staticmethod
+    def rotate_about_axis(vec, axis, angle):
+        vec_arr = np.asarray(vec, dtype=float)
+        axis_arr = np.asarray(axis, dtype=float)
+        axis_norm = np.linalg.norm(axis_arr)
+        if axis_norm == 0:
+            raise ValueError("Oś obrotu nie może być zerowa.")
+        axis_hat = axis_arr / axis_norm
+        vec_dot_axis = np.sum(vec_arr * axis_hat, axis=0)
+        cross_term = np.cross(axis_hat, vec_arr, axis=0)
+        cos_a = np.cos(angle)
+        sin_a = np.sin(angle)
+        if vec_arr.ndim > 1:
+            axis_shape = (3,) + (1,) * (vec_arr.ndim - 1)
+            parallel_term = axis_hat.reshape(axis_shape) * vec_dot_axis
+        else:
+            parallel_term = axis_hat * vec_dot_axis
+        return vec_arr * cos_a + cross_term * sin_a + parallel_term * (1.0 - cos_a)
+
+    @staticmethod
     def build_basis(k_vec):
         k_norm = np.linalg.norm(k_vec)
         if k_norm == 0:
