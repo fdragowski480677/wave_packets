@@ -1,8 +1,18 @@
 # %% Imports
 import numpy as np
+import matplotlib
+try:
+    import PyQt5  # type: ignore
+    matplotlib.use("QtAgg", force=True)
+except Exception:
+    try:
+        import PySide2  # type: ignore
+        matplotlib.use("QtAgg", force=True)
+    except Exception:
+        matplotlib.use("TkAgg", force=True)
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Slider
 from IPython.display import display, Math
-import ipywidgets as widgets
 from wave_packets.constants import K0, C
 from wave_packets.polarization import Polarization
 from wave_packets.wavepacket import PlaneWavePacket, SpaceTimeGrid
@@ -20,40 +30,63 @@ display(Math(r'''
 ''' ))
 
 # %% Interactive Visualization
-def interactive_plot(t_fs=0.0, theta_deg=20.0, sigma_um=10.0, tau_fs=10.0):
-    t_s = t_fs * 1e-15
-    theta = np.deg2rad(theta_deg)
-    k1 = np.array([K0 * np.sin(theta), 0, K0 * np.cos(theta)])
-    k2 = np.array([-K0 * np.sin(theta), 0, K0 * np.cos(theta)])
-    pol1 = Polarization.RCP(k1)
-    pol2 = Polarization.LCP(k2)
-    sigma_m = sigma_um * 1e-06
-    tau_s = tau_fs * 1e-15
-    packet1 = PlaneWavePacket(k1, pol1, sigma=sigma_m, tau=tau_s)
-    packet2 = PlaneWavePacket(k2, pol2, sigma=sigma_m, tau=tau_s)
-    interference = Interference([packet1, packet2])
-    E, B, _ = interference.field(r, t=t_s)
-    S = Poynting.vector(E, B)
-    Sx, Sz = S[0, :, :], S[2, :, :]
-    F_sq_density = np.sum(np.abs(E)**2, axis=0) + C**2 * np.sum(np.abs(B)**2, axis=0)
-    
-    visualizer.plot_intensity(F_sq_density, title="Gestosc Riemanna-Silbersteina |F|^2", show=False)
-    
-    # Custom quiver plot for Poynting flow
-    plt.figure(figsize=(8, 6))
-    ax_flow = plt.gca()
-    ax_flow.quiver(visualizer.X_um, visualizer.Z_um, Sx, Sz, color="yellow")
-    ax_flow.set_facecolor("black")
-    ax_flow.set_title("Wektor Poyntinga (Przeplyw Energii)")
-    ax_flow.set_xlabel("x [um]")
-    ax_flow.set_ylabel("z [um]")
-    plt.show()
+def build_interactive_view():
+    fig = plt.figure(figsize=(10, 8))
+    ax_flow = fig.add_axes([0.10, 0.30, 0.84, 0.60])
+    slider_t = fig.add_axes([0.15, 0.20, 0.68, 0.03])
+    slider_theta = fig.add_axes([0.15, 0.15, 0.68, 0.03])
+    slider_sigma = fig.add_axes([0.15, 0.10, 0.68, 0.03])
+    slider_tau = fig.add_axes([0.15, 0.05, 0.68, 0.03])
+    sliders = {
+        "t_fs": Slider(slider_t, "t [fs]", -50.0, 50.0, valinit=0.0, valstep=0.1),
+        "theta_deg": Slider(
+            slider_theta, "theta [deg]", 0.1, 89.0, valinit=20.0, valstep=0.1
+        ),
+        "sigma_um": Slider(
+            slider_sigma, "sigma [um]", 0.1, 20.0, valinit=10.0, valstep=0.1
+        ),
+        "tau_fs": Slider(slider_tau, "tau [fs]", 1.0, 50.0, valinit=10.0, valstep=0.1),
+    }
 
-widgets.interact(
-    interactive_plot, 
-    t_fs=widgets.FloatSlider(min=-50.0, max=50.0, step=0.1, value=0.0),
-    theta_deg=widgets.FloatSlider(min=0.1, max=89.0, step=0.1, value=20.0),
-    sigma_um=widgets.FloatSlider(min=0.1, max=20.0, step=0.1, value=10.0),
-    tau_fs=widgets.FloatSlider(min=1.0, max=50.0, step=0.1, value=10.0)
-);
+    def refresh(_=None):
+        t_s = sliders["t_fs"].val * 1e-15
+        theta = np.deg2rad(sliders["theta_deg"].val)
+        k1 = np.array([K0 * np.sin(theta), 0, K0 * np.cos(theta)])
+        k2 = np.array([-K0 * np.sin(theta), 0, K0 * np.cos(theta)])
+        pol1 = Polarization.RCP(k1)
+        pol2 = Polarization.LCP(k2)
+        sigma_m = sliders["sigma_um"].val * 1e-06
+        tau_s = sliders["tau_fs"].val * 1e-15
+        packet1 = PlaneWavePacket(k1, pol1, sigma=sigma_m, tau=tau_s)
+        packet2 = PlaneWavePacket(k2, pol2, sigma=sigma_m, tau=tau_s)
+        interference = Interference([packet1, packet2])
+        E, B, _ = interference.field(r, t=t_s)
+        S = Poynting.vector(E, B)
+        Sx, Sz = S[0, :, :], S[2, :, :]
+        F_sq_density = np.sum(np.abs(E)**2, axis=0) + C**2 * np.sum(np.abs(B)**2, axis=0)
+        visualizer.plot_intensity(
+            F_sq_density,
+            title="Gestosc Riemanna-Silbersteina |F|^2",
+            show=False,
+            ax=ax_flow,
+            colorbar=False,
+        )
+        ax_flow.quiver(visualizer.X_um, visualizer.Z_um, Sx, Sz, color="yellow")
+        ax_flow.set_facecolor("black")
+        ax_flow.set_title("Wektor Poyntinga (Przeplyw Energii)")
+        ax_flow.set_xlabel("x [um]")
+        ax_flow.set_ylabel("z [um]")
+        fig.canvas.draw_idle()
+
+    for slider in sliders.values():
+        slider.on_changed(refresh)
+
+    refresh()
+    fig._wave_sliders = sliders
+    fig._wave_refresh = refresh
+    return fig
+
+
+build_interactive_view()
+plt.show(block=True)
 

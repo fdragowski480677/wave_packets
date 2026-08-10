@@ -1,6 +1,17 @@
 import sys
 from pathlib import Path
 
+import matplotlib
+try:
+    import PyQt5  # type: ignore
+    matplotlib.use("QtAgg")
+except Exception:
+    try:
+        import PySide2  # type: ignore
+        matplotlib.use("QtAgg")
+    except Exception:
+        matplotlib.use("TkAgg")
+
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -137,7 +148,7 @@ def run():
 
     for sl in (sl_t, sl_theta, sl_sigma, sl_tau, sl_amp1, sl_amp2, sl_omega):
         sl.on_changed(update)
-    plt.close('all')
+    plt.show(block=True)
 
 
 if __name__ == "__main__":

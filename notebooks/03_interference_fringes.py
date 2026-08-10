@@ -1,8 +1,18 @@
 # %% Imports
 import numpy as np
+import matplotlib
+try:
+    import PyQt5  # type: ignore
+    matplotlib.use("QtAgg", force=True)
+except Exception:
+    try:
+        import PySide2  # type: ignore
+        matplotlib.use("QtAgg", force=True)
+    except Exception:
+        matplotlib.use("TkAgg", force=True)
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Slider
 from IPython.display import display, Math
-import ipywidgets as widgets
 from wave_packets.constants import K0
 from wave_packets.polarization import Polarization
 from wave_packets.wavepacket import PlaneWavePacket, SpaceTimeGrid
@@ -20,31 +30,65 @@ display(Math(r'''
 ''' ))
 
 # %% Interactive Visualization
-def interactive_plot(t_fs=0.0, theta_deg=15.0, sigma_um=10.0, tau_fs=10.0):
-    t_s = t_fs * 1e-15
-    theta = np.deg2rad(theta_deg)
-    k1 = np.array([K0 * np.sin(theta), 0, K0 * np.cos(theta)])
-    k2 = np.array([-K0 * np.sin(theta), 0, K0 * np.cos(theta)])
-    pol1 = np.array([0, 1, 0])
-    pol2 = np.array([0, 1, 0])
-    sigma_m = sigma_um * 1e-06
-    tau_s = tau_fs * 1e-15
-    packet1 = PlaneWavePacket(k1, pol1, sigma=sigma_m, tau=tau_s)
-    packet2 = PlaneWavePacket(k2, pol2, sigma=sigma_m, tau=tau_s)
-    interference = Interference([packet1, packet2])
-    E, B, _ = interference.field(r, t=t_s)
-    intensity = Poynting.intensity(E, B)
-    Ey = E[1, :, :]
-    
-    visualizer.plot_intensity(intensity, title="Interferencja wiazek niekolinearnych - Prazki", show=False)
-    visualizer.plot_phase(Ey, title="Rozklad czola fali Ey", show=False)
-    plt.show()
+def build_interactive_view():
+    fig = plt.figure(figsize=(12, 8))
+    ax_intensity = fig.add_axes([0.08, 0.34, 0.40, 0.58])
+    ax_phase = fig.add_axes([0.54, 0.34, 0.40, 0.58])
+    slider_t = fig.add_axes([0.15, 0.22, 0.70, 0.03])
+    slider_theta = fig.add_axes([0.15, 0.17, 0.70, 0.03])
+    slider_sigma = fig.add_axes([0.15, 0.12, 0.70, 0.03])
+    slider_tau = fig.add_axes([0.15, 0.07, 0.70, 0.03])
+    sliders = {
+        "t_fs": Slider(slider_t, "t [fs]", -50.0, 50.0, valinit=0.0, valstep=0.1),
+        "theta_deg": Slider(
+            slider_theta, "theta [deg]", 0.1, 89.0, valinit=15.0, valstep=0.1
+        ),
+        "sigma_um": Slider(
+            slider_sigma, "sigma [um]", 0.1, 20.0, valinit=10.0, valstep=0.1
+        ),
+        "tau_fs": Slider(slider_tau, "tau [fs]", 1.0, 50.0, valinit=10.0, valstep=0.1),
+    }
 
-widgets.interact(
-    interactive_plot, 
-    t_fs=widgets.FloatSlider(min=-50.0, max=50.0, step=0.1, value=0.0),
-    theta_deg=widgets.FloatSlider(min=0.1, max=89.0, step=0.1, value=15.0),
-    sigma_um=widgets.FloatSlider(min=0.1, max=20.0, step=0.1, value=10.0),
-    tau_fs=widgets.FloatSlider(min=1.0, max=50.0, step=0.1, value=10.0)
-);
+    def refresh(_=None):
+        t_s = sliders["t_fs"].val * 1e-15
+        theta = np.deg2rad(sliders["theta_deg"].val)
+        k1 = np.array([K0 * np.sin(theta), 0, K0 * np.cos(theta)])
+        k2 = np.array([-K0 * np.sin(theta), 0, K0 * np.cos(theta)])
+        pol1 = np.array([0, 1, 0])
+        pol2 = np.array([0, 1, 0])
+        sigma_m = sliders["sigma_um"].val * 1e-06
+        tau_s = sliders["tau_fs"].val * 1e-15
+        packet1 = PlaneWavePacket(k1, pol1, sigma=sigma_m, tau=tau_s)
+        packet2 = PlaneWavePacket(k2, pol2, sigma=sigma_m, tau=tau_s)
+        interference = Interference([packet1, packet2])
+        E, B, _ = interference.field(r, t=t_s)
+        intensity = Poynting.intensity(E, B)
+        Ey = E[1, :, :]
+        visualizer.plot_intensity(
+            intensity,
+            title="Interferencja wiazek niekolinearnych - Prazki",
+            show=False,
+            ax=ax_intensity,
+            colorbar=False,
+        )
+        visualizer.plot_phase(
+            Ey,
+            title="Rozklad czola fali Ey",
+            show=False,
+            ax=ax_phase,
+            colorbar=False,
+        )
+        fig.canvas.draw_idle()
+
+    for slider in sliders.values():
+        slider.on_changed(refresh)
+
+    refresh()
+    fig._wave_sliders = sliders
+    fig._wave_refresh = refresh
+    return fig
+
+
+build_interactive_view()
+plt.show(block=True)
 

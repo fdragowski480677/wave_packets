@@ -1,6 +1,17 @@
 import sys
 from pathlib import Path
 
+import matplotlib
+try:
+    import PyQt5  # type: ignore
+    matplotlib.use("QtAgg")
+except Exception:
+    try:
+        import PySide2  # type: ignore
+        matplotlib.use("QtAgg")
+    except Exception:
+        matplotlib.use("TkAgg")
+
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -88,7 +99,7 @@ def run():
     slider_theta.on_changed(update)
     slider_sigma.on_changed(update)
     slider_tau.on_changed(update)
-    plt.close('all')
+    plt.show(block=True)
 
 
 if __name__ == "__main__":

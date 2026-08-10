@@ -59,7 +59,7 @@ def run_with_params(params):
     ax.set_xlabel("x [um]")
     ax.set_ylabel("z [um]")
     plt.tight_layout()
-    plt.show()
+    plt.show(block=True)
 
 
 def run():

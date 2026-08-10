@@ -1,8 +1,18 @@
 # %% Imports
 import numpy as np
+import matplotlib
+try:
+    import PyQt5  # type: ignore
+    matplotlib.use("QtAgg", force=True)
+except Exception:
+    try:
+        import PySide2  # type: ignore
+        matplotlib.use("QtAgg", force=True)
+    except Exception:
+        matplotlib.use("TkAgg", force=True)
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Slider
 from IPython.display import display, Math
-import ipywidgets as widgets
 from wave_packets.constants import K0
 from wave_packets.polarization import Polarization
 from wave_packets.wavepacket import PlaneWavePacket, SpaceTimeGrid
@@ -20,37 +30,75 @@ display(Math(r'''
 ''' ))
 
 # %% Interactive Visualization
-def interactive_plot(t_fs=0.0, theta_deg=20.0, sigma_um=10.0, tau_fs=10.0, amp1=1.0, amp2=1.0, omega_ratio=1.0):
-    t_s = t_fs * 1e-15
-    theta = np.deg2rad(theta_deg)
-    k1 = np.array([K0 * np.sin(theta), 0, K0 * np.cos(theta)])
-    k2 = np.array([-K0 * np.sin(theta), 0, K0 * np.cos(theta)])
-    k2_scaled = k2 * omega_ratio
-    pol1 = Polarization.RCP(k1)
-    pol2 = Polarization.LCP(k2_scaled)
-    sigma_m = sigma_um * 1e-06
-    tau_s = tau_fs * 1e-15
-    packet1 = PlaneWavePacket(k1, pol1, amplitude=amp1, sigma=sigma_m, tau=tau_s)
-    packet2 = PlaneWavePacket(k2_scaled, pol2, amplitude=amp2, sigma=sigma_m, tau=tau_s)
-    interference = Interference([packet1, packet2])
-    E, B, _ = interference.field(r, t=t_s)
-    Ex, Ey = E[0, :, :], E[1, :, :]
-    intensity = Poynting.intensity(E, B)
-    
-    visualizer.plot_intensity(intensity, title="Natezenie RCP + LCP (Brak klasycznych prazków)", show=False)
-    visualizer.plot_polarization_map(Ex, Ey, step=6, title="Przestrzenna tekstura polaryzacji", show=False)
-    visualizer.plot_phase(Ex, title="Rozklad czola fali Ex", show=False)
-    visualizer.plot_phase(Ey, title="Rozklad czola fali Ey", show=False)
-    plt.show()
+def build_interactive_view():
+    fig = plt.figure(figsize=(14, 10))
+    ax_intensity = fig.add_axes([0.06, 0.55, 0.42, 0.38])
+    ax_texture = fig.add_axes([0.53, 0.55, 0.42, 0.38])
+    ax_phase_x = fig.add_axes([0.06, 0.18, 0.42, 0.28])
+    ax_phase_y = fig.add_axes([0.53, 0.18, 0.42, 0.28])
+    slider_t = fig.add_axes([0.12, 0.12, 0.76, 0.02])
+    slider_theta = fig.add_axes([0.12, 0.09, 0.76, 0.02])
+    slider_sigma = fig.add_axes([0.12, 0.06, 0.76, 0.02])
+    slider_tau = fig.add_axes([0.12, 0.03, 0.76, 0.02])
+    sliders = {
+        "t_fs": Slider(slider_t, "t [fs]", -50.0, 50.0, valinit=0.0, valstep=0.1),
+        "theta_deg": Slider(
+            slider_theta, "theta [deg]", 0.1, 89.0, valinit=20.0, valstep=0.1
+        ),
+        "sigma_um": Slider(
+            slider_sigma, "sigma [um]", 0.1, 20.0, valinit=10.0, valstep=0.1
+        ),
+        "tau_fs": Slider(slider_tau, "tau [fs]", 1.0, 50.0, valinit=10.0, valstep=0.1),
+    }
 
-widgets.interact(
-    interactive_plot, 
-    t_fs=widgets.FloatSlider(min=-50.0, max=50.0, step=0.1, value=0.0),
-    theta_deg=widgets.FloatSlider(min=0.1, max=89.0, step=0.1, value=20.0),
-    sigma_um=widgets.FloatSlider(min=0.1, max=20.0, step=0.1, value=10.0),
-    tau_fs=widgets.FloatSlider(min=1.0, max=50.0, step=0.1, value=10.0),
-    amp1=widgets.FloatSlider(min=0.1, max=2.0, step=0.1, value=1.0),
-    amp2=widgets.FloatSlider(min=0.1, max=2.0, step=0.1, value=1.0),
-    omega_ratio=widgets.FloatSlider(min=0.5, max=1.5, step=0.01, value=1.0)
-);
+    def refresh(_=None):
+        t_s = sliders["t_fs"].val * 1e-15
+        theta = np.deg2rad(sliders["theta_deg"].val)
+        k1 = np.array([K0 * np.sin(theta), 0, K0 * np.cos(theta)])
+        k2 = np.array([-K0 * np.sin(theta), 0, K0 * np.cos(theta)])
+        k2_scaled = k2 * 1.0
+        pol1 = Polarization.RCP(k1)
+        pol2 = Polarization.LCP(k2_scaled)
+        sigma_m = sliders["sigma_um"].val * 1e-06
+        tau_s = sliders["tau_fs"].val * 1e-15
+        packet1 = PlaneWavePacket(k1, pol1, amplitude=1.0, sigma=sigma_m, tau=tau_s)
+        packet2 = PlaneWavePacket(k2_scaled, pol2, amplitude=1.0, sigma=sigma_m, tau=tau_s)
+        interference = Interference([packet1, packet2])
+        E, B, _ = interference.field(r, t=t_s)
+        Ex, Ey = E[0, :, :], E[1, :, :]
+        intensity = Poynting.intensity(E, B)
+        visualizer.plot_intensity(
+            intensity,
+            title="Natezenie RCP + LCP (Brak klasycznych prazków)",
+            show=False,
+            ax=ax_intensity,
+            colorbar=False,
+        )
+        visualizer.plot_polarization_map(
+            Ex,
+            Ey,
+            step=6,
+            title="Przestrzenna tekstura polaryzacji",
+            show=False,
+            ax=ax_texture,
+        )
+        visualizer.plot_phase(
+            Ex, title="Rozklad czola fali Ex", show=False, ax=ax_phase_x, colorbar=False
+        )
+        visualizer.plot_phase(
+            Ey, title="Rozklad czola fali Ey", show=False, ax=ax_phase_y, colorbar=False
+        )
+        fig.canvas.draw_idle()
+
+    for slider in sliders.values():
+        slider.on_changed(refresh)
+
+    refresh()
+    fig._wave_sliders = sliders
+    fig._wave_refresh = refresh
+    return fig
+
+
+build_interactive_view()
+plt.show(block=True)
 

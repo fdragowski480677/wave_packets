@@ -1,3 +1,13 @@
+import matplotlib
+try:
+    import PyQt5  # type: ignore
+    matplotlib.use("QtAgg", force=True)
+except Exception:
+    try:
+        import PySide2  # type: ignore
+        matplotlib.use("QtAgg", force=True)
+    except Exception:
+        matplotlib.use("TkAgg", force=True)
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 from mpl_toolkits.mplot3d import Axes3D
@@ -13,7 +23,16 @@ class WaveVisualizer:
         self.Z_um = self.Z_squeeze * 1000000.0
 
     def show(self):
-        plt.show()
+        plt.show(block=True)
+
+    def _get_figure_and_axis(self, ax=None, figsize=(8, 6), projection=None):
+        if ax is None:
+            fig = plt.figure(figsize=figsize)
+            ax = fig.add_subplot(111, projection=projection)
+        else:
+            fig = ax.figure
+            ax.clear()
+        return fig, ax
 
     def update_plot(self, artist, data, **kwargs):
         """
@@ -36,30 +55,46 @@ class WaveVisualizer:
             # Fallback for 3D surfaces or things that need redrawing
             return None
 
-    def plot_intensity(self, intensity, title="Rozklad Natezenia I(x,z)", show=True):
+    def plot_intensity(
+        self,
+        intensity,
+        title="Rozklad Natezenia I(x,z)",
+        show=True,
+        ax=None,
+        colorbar=True,
+    ):
         intensity_sq = np.squeeze(intensity)
-        fig, ax = plt.subplots(figsize=(8, 6))
+        use_tight_layout = ax is None
+        fig, ax = self._get_figure_and_axis(ax=ax, figsize=(8, 6))
         cp = ax.pcolormesh(
             self.X_um, self.Z_um, intensity_sq, cmap="inferno", shading="auto"
         )
-        fig.colorbar(cp, ax=ax, label="Natezenie [W/m^2]")
+        if colorbar:
+            fig.colorbar(cp, ax=ax, label="Natezenie [W/m^2]")
         ax.set_title(title)
         ax.set_xlabel("x [um]")
         ax.set_ylabel("z [um]")
-        plt.tight_layout()
         if show:
             self.show()
         return (fig, ax, cp)
 
-    def plot_phase(self, E_field_component, title="Faza fali", show=True):
+    def plot_phase(
+        self,
+        E_field_component,
+        title="Faza fali",
+        show=True,
+        ax=None,
+        colorbar=True,
+    ):
         phase = np.angle(np.squeeze(E_field_component))
-        fig, ax = plt.subplots(figsize=(8, 6))
+        use_tight_layout = ax is None
+        fig, ax = self._get_figure_and_axis(ax=ax, figsize=(8, 6))
         cp = ax.pcolormesh(self.X_um, self.Z_um, phase, cmap="twilight", shading="auto")
-        fig.colorbar(cp, ax=ax, label="Faza [rad]")
+        if colorbar:
+            fig.colorbar(cp, ax=ax, label="Faza [rad]")
         ax.set_title(title)
         ax.set_xlabel("x [um]")
         ax.set_ylabel("z [um]")
-        plt.tight_layout()
         if show:
             self.show()
         return (fig, ax, cp)
@@ -71,8 +106,11 @@ class WaveVisualizer:
         intensity=None,
         title="Przeplyw energii (Wektor Poyntinga)",
         show=True,
+        ax=None,
+        colorbar=True,
     ):
         Sx_sq, Sz_sq = (np.squeeze(Sx), np.squeeze(Sz))
+        use_tight_layout = ax is None
         if self.X_squeeze.ndim == 2:
             if self.X_squeeze[0, 0] != self.X_squeeze[0, 1]:
                 x_1d = self.X_um[0, :]
@@ -89,7 +127,7 @@ class WaveVisualizer:
             z_1d = self.Z_um
             U, V = (Sx_sq, Sz_sq)
             I_plot = np.squeeze(intensity) if intensity is not None else None
-        fig, ax = plt.subplots(figsize=(8, 6))
+        fig, ax = self._get_figure_and_axis(ax=ax, figsize=(8, 6))
         if I_plot is not None:
             ax.pcolormesh(x_1d, z_1d, I_plot, cmap="Greys_r", alpha=0.4, shading="auto")
         strm = ax.streamplot(
@@ -98,16 +136,22 @@ class WaveVisualizer:
         ax.set_title(title)
         ax.set_xlabel("x [um]")
         ax.set_ylabel("z [um]")
-        plt.tight_layout()
         if show:
             self.show()
         return (fig, ax, strm)
 
     def plot_polarization_map(
-        self, E_x, E_y, step=5, title="Mapa lokalnej polaryzacji", show=True
+        self,
+        E_x,
+        E_y,
+        step=5,
+        title="Mapa lokalnej polaryzacji",
+        show=True,
+        ax=None,
     ):
         E_x_sq, E_y_sq = (np.squeeze(E_x), np.squeeze(E_y))
-        fig, ax = plt.subplots(figsize=(10, 8))
+        use_tight_layout = ax is None
+        fig, ax = self._get_figure_and_axis(ax=ax, figsize=(10, 8))
         t_vals = np.linspace(0, 2 * np.pi, 50)
         dx_um = self.X_um[1, 0] - self.X_um[0, 0] if self.X_um.shape[0] > 1 else 0.1
         lines = []
@@ -133,8 +177,15 @@ class WaveVisualizer:
             self.show()
         return (fig, ax, lc)
 
-    def plot_stokes_maps(self, S0, S1, S2, S3, cmap="seismic", show=True):
-        fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+    def plot_stokes_maps(
+        self, S0, S1, S2, S3, cmap="seismic", show=True, axes=None, colorbar=True
+    ):
+        if axes is None:
+            fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+        else:
+            fig = axes.flat[0].figure
+            fig.clf()
+            axes = fig.subplots(2, 2)
         S3_clean = np.where(np.abs(S3) < 1e-12, 0.0, S3)
         stokes = [S0, S1, S2, S3_clean]
         titles = [
@@ -157,52 +208,67 @@ class WaveVisualizer:
                 vmax=vmax,
                 shading="auto",
             )
-            fig.colorbar(im, ax=ax)
+            if colorbar:
+                fig.colorbar(im, ax=ax)
             ax.set_title(t)
             ax.set_xlabel("x [um]")
             ax.set_ylabel("z [um]")
             cps.append(im)
-        plt.tight_layout()
         if show:
             self.show()
         return (fig, axes, cps)
 
-    def plot_3d_surface(self, data, title="Wykres 3D Natezenia", show=True):
+    def plot_3d_surface(
+        self, data, title="Wykres 3D Natezenia", show=True, ax=None, colorbar=True
+    ):
         data_sq = np.squeeze(data)
-        fig = plt.figure(figsize=(10, 7))
-        ax = fig.add_subplot(111, projection="3d")
+        use_tight_layout = ax is None
+        fig, ax = self._get_figure_and_axis(ax=ax, figsize=(10, 7), projection="3d")
         surf = ax.plot_surface(
             self.X_um, self.Z_um, data_sq, cmap="inferno", edgecolor="none"
         )
-        fig.colorbar(surf, ax=ax, label="Wartosc")
+        if colorbar:
+            fig.colorbar(surf, ax=ax, label="Wartosc")
         ax.set_title(title)
         ax.set_xlabel("x [um]")
         ax.set_ylabel("z [um]")
-        plt.tight_layout()
         if show:
             self.show()
         return (fig, ax, surf)
 
     def plot_rs_density(
-        self, rs_density, title="Gestosc energii RS |F|^2", cmap="viridis", show=True
+        self,
+        rs_density,
+        title="Gestosc energii RS |F|^2",
+        cmap="viridis",
+        show=True,
+        ax=None,
+        colorbar=True,
     ):
         rs_sq = np.squeeze(rs_density)
-        fig, ax = plt.subplots(figsize=(8, 6))
+        use_tight_layout = ax is None
+        fig, ax = self._get_figure_and_axis(ax=ax, figsize=(8, 6))
         cp = ax.pcolormesh(self.X_um, self.Z_um, rs_sq, cmap=cmap, shading="auto")
-        fig.colorbar(cp, ax=ax, label="Gestosc energii RS |F|^2 [J/m^3]")
+        if colorbar:
+            fig.colorbar(cp, ax=ax, label="Gestosc energii RS |F|^2 [J/m^3]")
         ax.set_title(title)
         ax.set_xlabel("x [um]")
         ax.set_ylabel("z [um]")
-        plt.tight_layout()
         if show:
             self.show()
         return (fig, ax, cp)
 
     def plot_spin_density(
-        self, spin_z, title="Gestosc Spinowego Momentu Pedu (SAM)", show=True
+        self,
+        spin_z,
+        title="Gestosc Spinowego Momentu Pedu (SAM)",
+        show=True,
+        ax=None,
+        colorbar=True,
     ):
         spin_z_sq = np.squeeze(spin_z)
-        fig, ax = plt.subplots(figsize=(8, 6))
+        use_tight_layout = ax is None
+        fig, ax = self._get_figure_and_axis(ax=ax, figsize=(8, 6))
         vmax = np.max(np.abs(spin_z_sq)) if np.max(np.abs(spin_z_sq)) > 1e-18 else 1.0
         cp = ax.pcolormesh(
             self.X_um,
@@ -213,11 +279,11 @@ class WaveVisualizer:
             vmax=vmax,
             shading="auto",
         )
-        fig.colorbar(cp, ax=ax, label="Gestosc spinu S_z [J*s/m^3]")
+        if colorbar:
+            fig.colorbar(cp, ax=ax, label="Gestosc spinu S_z [J*s/m^3]")
         ax.set_title(title)
         ax.set_xlabel("x [um]")
         ax.set_ylabel("z [um]")
-        plt.tight_layout()
         if show:
             self.show()
         return (fig, ax, cp)
@@ -230,6 +296,8 @@ class WaveVisualizer:
         sample_step=1,
         title="Trajektoria stanu polaryzacji na Sferze Poincarego",
         show=True,
+        ax=None,
+        colorbar=True,
     ):
         S1_f = np.squeeze(S1).flatten()[::sample_step]
         S2_f = np.squeeze(S2).flatten()[::sample_step]
@@ -237,8 +305,8 @@ class WaveVisualizer:
         S_norm = np.sqrt(S1_f**2 + S2_f**2 + S3_f**2)
         S_norm[S_norm == 0] = 1.0
         s1, s2, s3 = (S1_f / S_norm, S2_f / S_norm, S3_f / S_norm)
-        fig = plt.figure(figsize=(9, 8))
-        ax = fig.add_subplot(111, projection="3d")
+        use_tight_layout = ax is None
+        fig, ax = self._get_figure_and_axis(ax=ax, figsize=(9, 8), projection="3d")
         u = np.linspace(0, 2 * np.pi, 50)
         v = np.linspace(0, np.pi, 50)
         xs = np.outer(np.cos(u), np.sin(v))
@@ -251,13 +319,13 @@ class WaveVisualizer:
         scatter = ax.scatter(
             s1, s2, s3, c=np.arange(len(s1)), cmap="jet", s=25, alpha=0.8
         )
-        fig.colorbar(scatter, ax=ax, label="Indeks wezla przestrzennego", shrink=0.6)
+        if colorbar:
+            fig.colorbar(scatter, ax=ax, label="Indeks wezla przestrzennego", shrink=0.6)
         ax.set_xlabel("S1 (H / V)")
         ax.set_ylabel("S2 (+45 / -45)")
         ax.set_zlabel("S3 (RCP / LCP)")
         ax.set_title(title)
         ax.set_box_aspect([1, 1, 1])
-        plt.tight_layout()
         if show:
             self.show()
         return (fig, ax, scatter)
