@@ -11,6 +11,7 @@ except Exception:
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 from mpl_toolkits.mplot3d import Axes3D
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 
 
@@ -329,3 +330,114 @@ class WaveVisualizer:
         if show:
             self.show()
         return (fig, ax, scatter)
+
+    def plot_3d_polarization_ellipses(self, Ex_grid, Ey_grid, Ez_grid, k_vec, step=6, scale=0.8, ax=None, show=True):
+        """
+        Rysuje 3D elipsy polaryzacji z zaznaczonymi strzałkami rotacji (LCP vs RCP).
+        """
+        if ax is None:
+            fig = plt.figure(figsize=(10, 8))
+            ax = fig.add_subplot(111, projection='3d')
+
+        num_t = 60
+        t_phase = np.linspace(0, 2 * np.pi, num_t)
+
+        X_sub = self.X_um[::step, ::step]
+        Z_sub = self.Z_um[::step, ::step]
+        Ex_sub = Ex_grid[::step, ::step]
+        Ey_sub = Ey_grid[::step, ::step]
+        Ez_sub = Ez_grid[::step, ::step]
+
+        for i in range(X_sub.shape[0]):
+            for j in range(X_sub.shape[1]):
+                x0, z0 = X_sub[i, j], Z_sub[i, j]
+                ex, ey, ez = Ex_sub[i, j], Ey_sub[i, j], Ez_sub[i, j]
+
+                if np.abs(ex) + np.abs(ey) + np.abs(ez) < 1e-12:
+                    continue
+
+                # Trajektoria czasowa E(t)
+                E_t = np.real(np.array([ex, ey, ez])[:, None] * np.exp(-1j * t_phase))
+                
+                # Wyznaczenie ręczności (LCP / RCP) na podstawie iloczynu skalarnego k z wektorem obrotu
+                v_rot = np.cross(E_t[:, 0], E_t[:, num_t // 4])
+                chirality = np.dot(k_vec, v_rot)
+                color = "crimson" if chirality > 0 else "deepskyblue"
+                label_type = "RCP" if chirality > 0 else "LCP"
+
+                # Trajektoria elipsy
+                ellipse_x = x0 + scale * E_t[0, :]
+                ellipse_y = scale * E_t[1, :]
+                ellipse_z = z0 + scale * E_t[2, :]
+
+                ax.plot(ellipse_x, ellipse_y, ellipse_z, color=color, alpha=0.8, linewidth=1.2)
+
+                # Strzałka pokazująca kierunek obrotu pola
+                arrow_idx = num_t // 8
+                p_start = np.array([ellipse_x[arrow_idx], ellipse_y[arrow_idx], ellipse_z[arrow_idx]])
+                p_dir = np.array([
+                    ellipse_x[arrow_idx + 1] - ellipse_x[arrow_idx],
+                    ellipse_y[arrow_idx + 1] - ellipse_y[arrow_idx],
+                    ellipse_z[arrow_idx + 1] - ellipse_z[arrow_idx]
+                ])
+                ax.quiver(p_start[0], p_start[1], p_start[2],
+                          p_dir[0], p_dir[1], p_dir[2],
+                          color=color, arrow_length_ratio=0.4, linewidth=1.5)
+
+        ax.set_xlabel("x [um]")
+        ax.set_ylabel("y [um]")
+        ax.set_zlabel("z [um]")
+        ax.set_title("Trójwymiarowe Elipsy Polaryzacji (Czerwony: RCP, Niebieski: LCP)")
+        if show:
+            plt.show()
+
+    def plot_poincare_patch_grid(self, S1, S2, S3, ax=None, show=True):
+        """
+        Rzutuje małe czworokątne oczka siatki (A, B, C, D) na Sferę Poincarégo.
+        """
+        if ax is None:
+            fig = plt.figure(figsize=(9, 8))
+            ax = fig.add_subplot(111, projection='3d')
+
+        # Rysowanie tła Sfery Poincarégo
+        u = np.linspace(0, 2 * np.pi, 30)
+        v = np.linspace(0, np.pi, 30)
+        xs = np.outer(np.cos(u), np.sin(v))
+        ys = np.outer(np.sin(u), np.sin(v))
+        zs = np.outer(np.ones(np.size(u)), np.cos(v))
+        ax.plot_surface(xs, ys, zs, color="gray", alpha=0.1, edgecolor="none")
+
+        # Normalizacja wektorów Stokesa do sfery jednostkowej S^2
+        S_norm = np.sqrt(S1**2 + S2**2 + S3**2)
+        S_norm[S_norm == 0] = 1.0
+        s1, s2, s3 = S1 / S_norm, S2 / S_norm, S3 / S_norm
+
+        rows, cols = s1.shape
+        polygons = []
+        colors = []
+
+        # Tworzenie czworokątnych płatów A, B, C, D
+        for r in range(rows - 1):
+            for c in range(cols - 1):
+                A = [s1[r, c], s2[r, c], s3[r, c]]
+                B = [s1[r+1, c], s2[r+1, c], s3[r+1, c]]
+                C = [s1[r+1, c+1], s2[r+1, c+1], s3[r+1, c+1]]
+                D = [s1[r, c+1], s2[r, c+1], s3[r, c+1]]
+
+                polygons.append([A, B, C, D])
+                # Kolorowanie płata w zależności od średniego S3 (skręcalności)
+                avg_s3 = (s3[r, c] + s3[r+1, c] + s3[r+1, c+1] + s3[r, c+1]) / 4.0
+                colors.append(plt.cm.coolwarm((avg_s3 + 1.0) / 2.0))
+
+        collection = Poly3DCollection(polygons, facecolors=colors, edgecolors='black', linewidths=0.3, alpha=0.7)
+        ax.add_collection3d(collection)
+
+        ax.set_xlim([-1, 1])
+        ax.set_ylim([-1, 1])
+        ax.set_zlim([-1, 1])
+        ax.set_xlabel("S1 (H/V)")
+        ax.set_ylabel("S2 (+45/-45)")
+        ax.set_zlabel("S3 (LCP/RCP)")
+        ax.set_title("Rzut siatki przestrzennej (płaty ABCD) na Sferę Poincarégo")
+        if show:
+            plt.show()
