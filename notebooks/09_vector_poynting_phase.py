@@ -118,27 +118,39 @@ def build_interactive_view():
             shading="auto",
             alpha=0.35,
         )
-        step = 5
+        ax_vectors.set_aspect("equal", adjustable="box")
+        step = 10
+        e_mag = np.max(np.sqrt(Ex**2 + Ez**2)) if np.max(np.sqrt(Ex**2 + Ez**2)) > 1e-15 else 1.0
+        b_mag = np.max(np.sqrt(Bx**2 + Bz**2)) if np.max(np.sqrt(Bx**2 + Bz**2)) > 1e-15 else 1.0
+        
         ax_vectors.quiver(
             visualizer.X_um[::step, ::step],
             visualizer.Z_um[::step, ::step],
-            Ex[::step, ::step],
-            Ez[::step, ::step],
+            Ex[::step, ::step] / e_mag,
+            Ez[::step, ::step] / e_mag,
             color="cyan",
             alpha=0.85,
             pivot="mid",
-            scale=6e6,
+            scale_units="xy",
+            angles="xy",
+            scale=0.5,
+            width=0.006,
+            zorder=6,
             label="E",
         )
         ax_vectors.quiver(
             visualizer.X_um[::step, ::step],
             visualizer.Z_um[::step, ::step],
-            Bx[::step, ::step],
-            Bz[::step, ::step],
+            Bx[::step, ::step] / b_mag,
+            Bz[::step, ::step] / b_mag,
             color="orange",
             alpha=0.7,
             pivot="mid",
-            scale=2e3,
+            scale_units="xy",
+            angles="xy",
+            scale=0.5,
+            width=0.005,
+            zorder=7,
             label="B",
         )
         ax_vectors.set_title("Wektory E i B w przekroju x-z")
@@ -183,3 +195,5 @@ def build_interactive_view():
 
 build_interactive_view()
 plt.show(block=True)
+
+# %%
