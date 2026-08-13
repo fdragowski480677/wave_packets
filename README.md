@@ -10,10 +10,12 @@ A Python-based interactive simulator for 3D vector electromagnetic wave packets,
 - **Interference patterns** from two non-collinear plane waves
 - **Circular polarization** (RCP / LCP) superposition and texture mapping
 - **Stokes parameters** (S0, S1, S2, S3) spatial mapping
-- **Poincaré sphere** visualization of local polarization states
+- **Poincaré sphere** visualization of local polarization states, including spatial grid projections (patch mapping)
+- **3D Polarization Ellipses**: Visualizing the time-evolution of the E-vector in 3D with direction arrows for RCP/LCP
 - **Poynting vector** energy flow streamlines
 - **Riemann–Silberstein vector** energy density |F|²
 - **Spin Angular Momentum (SAM)** density of the optical field
+- **Vector bundle rotation**: Rotating the entire spatial field around a selected local vector
 - **Interactive sliders** for real-time parameter exploration (time, beam angle, pulse width, amplitude, phase)
 
 ---
