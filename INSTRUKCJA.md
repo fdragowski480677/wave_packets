@@ -71,7 +71,7 @@ Centralne stałe. **Nigdy nie wpisuj wartości ε₀, c itp. ręcznie w skryptac
 | `r0` | array(3) | Środek pakietu w t=0 [m]. |
 
 **Metoda `envelope(r, t)`:**  
-Oblicza gaussowską obwiednię. Wynik to liczba ∈ (0,1]:
+Oblicza gaussowską obwiednię. Wynik to liczba ∈ (0,1):
 - w centrum pakietu → 1
 - daleko od centrum → ~0
 
@@ -98,6 +98,10 @@ e1 i e2 są wektorami poprzecznymi, prostopadłymi do kierunku propagacji.
 | `RCP(k)` | (e1 + i·e2)/√2 | Obrót zgodnie z zegarkiem (patrząc pod prąd) |
 | `LCP(k)` | (e1 − i·e2)/√2 | Obrót przeciwnie do zegarku |
 | `elliptic(k, alpha, beta)` | Ogólna kombinacja | Elipsa polaryzacji |
+
+**Nowości w polaryzacji:**
+- **Sfera Poyncaré**: Mapowanie stanu polaryzacji na sferę jednostkową (S1, S2, S3).
+- **Rotacja wiązki (Vector Bundle Rotation)**: Możliwość obrotu całego pola wektorowego w przestrzeni wokół dowolnego wybranego wektora lokalnego przy użyciu wzoru Rodriguesa.
 
 **Metoda `stokes_parameters(Ex, Ey)`:**  
 Oblicza S0..S3 z lokalnych składowych Ex, Ey pola elektrycznego.  
