@@ -1,4 +1,4 @@
-[build-system]
+uv run python -c "from PyQt5.QtWidgets import QApplication; print('PyQt5 works!')"[build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
@@ -14,7 +14,8 @@ dependencies = [
     "scipy",
     "ipywidgets",
     "ipython",
-    "PyQt5",
+    "pyqt5==5.15.11",
+    "pyqt5-qt5==5.15.2",
 ]
 
 [dependency-groups]
