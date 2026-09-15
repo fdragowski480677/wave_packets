@@ -20,6 +20,9 @@ env/
 # uv workflow
 uv.lock
 
+# optiland sandbox
+optiland/
+
 # Pliki systemowe
 AGENTS.md
 Modelfile
