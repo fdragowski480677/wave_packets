@@ -21,7 +21,7 @@ env/
 uv.lock
 
 # optiland sandbox
-optiland/
+optiland/*
 
 # Pliki systemowe
 AGENTS.md
